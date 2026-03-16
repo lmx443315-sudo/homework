@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>班級作業登記</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --gray: #64748b;
+      --amber: #f59e0b;
+      --border: #dbe3ee;
+      --miss-bg: #fee2e2;
+      --miss-text: #991b1b;
+      --fix-bg: #fef3c7;
+      --fix-text: #92400e;
+      --ok-bg: #f8fafc;
+      --shadow: 0 8px 24px rgba(0,0,0,.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .title {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .toolbar, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .note {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.06);
+      margin-bottom: 14px;
+    }
+    .btn, button, select, input, textarea {
+      font: inherit;
+    }
+    .btn, button {
+      border: none;
+      border-radius: 14px;
+      background: var(--blue);
+      color: white;
+      padding: 10px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn.gray, .gray { background: var(--gray); }
+    .btn.red, .red { background: var(--red); }
+    .btn.green, .green { background: var(--green); }
+    .btn.outline, .outline {
+      background: white;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.1fr 1.45fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 26px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 12px;
+      background: white;
+    }
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .stat {
+      background: white;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: inset 0 0 0 1px #e5e7eb;
+    }
+    .small { color: var(--muted); font-size: 14px; }
+    .big { font-size: 34px; font-weight: 800; margin-top: 4px; }
+    .hint { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .seat-btn {
+      border-radius: 18px;
+      border: 2px solid #cbd5e1;
+      background: white;
+      min-height: 84px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      user-select: none;
+      cursor: pointer;
+    }
+    .seat-btn.selected-missing {
+      background: var(--miss-bg);
+      border-color: #ef4444;
+      color: var(--miss-text);
+    }
+    .seat-btn.selected-correction {
+      background: var(--fix-bg);
+      border-color: var(--amber);
+      color: var(--fix-text);
+    }
+    .seat-no {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .seat-status {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+
+    .record {
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: white;
+    }
+    .record.done {
+      opacity: .55;
+      text-decoration: line-through;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+      background: #e2e8f0;
+    }
+    .badge.red2 { background: var(--miss-bg); color: var(--miss-text); }
+    .badge.yellow2 { background: var(--fix-bg); color: var(--fix-text); }
+    .badge.blue2 { background: #dbeafe; color: #1d4ed8; }
+
+    .board-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .student-board {
+      background: white;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .student-name {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .board-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .board-text {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .empty {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .title { font-size: 28px; }
+      .student-name { font-size: 24px; }
+      .board-text { font-size: 18px; }
+      .seat-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="manageView">
+      <div class="title">班級作業登記</div>
+
+      <div class="note">
+        <label for="noticeText">老師公告</label>
+        <textarea id="noticeText" placeholder="例如：今天未交作業請於午休前補交，訂正請在放學前完成。"></textarea>
+        <button id="saveNoticeBtn" class="gray" type="button">儲存公告</button>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:14px;">
+        <button id="goBoardBtn">切到電子白板模式</button>
+        <button id="exportBtn" class="gray">匯出資料</button>
+        <label class="btn outline" for="importFile">匯入資料</label>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>基本設定</h3>
+          <label>班級名稱</label>
+          <input id="classTitle" />
+
+          <label>座號範圍（1~X號）</label>
+          <input id="seatEnd" type="number" min="1" max="60" />
+
+          <label>科目清單（用頓號、逗號或換行分隔）</label>
+          <textarea id="subjectText"></textarea>
+
+          <button id="saveSettingsBtn">儲存設定</button>
+        </div>
+
+        <div class="card">
+          <h3>批次點選登記</h3>
+          <label>科目</label>
+          <select id="subjectSelect"></select>
+
+          <label>類型</label>
+          <select id="typeSelect">
+            <option value="missing">未交作業</option>
+            <option value="correction">需要訂正</option>
+          </select>
+
+          <label>內容說明</label>
+          <input id="detailInput" placeholder="例如：數學習作第5頁、國語訂正第3題" />
+
+          <label>點選座號格子</label>
+          <div id="seatGrid" class="seat-grid"></div>
+          <div class="hint">紅色＝未交、黃色＝訂正，再點一次可取消。勾選多個後可一次送出。</div>
+
+          <div class="actions" style="margin-top:12px;">
+            <button id="addBatchBtn">新增勾選座號</button>
+            <button id="clearChecksBtn" class="gray">清除勾選</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>管理工具</h3>
+          <div class="stats">
+            <div class="stat"><div class="small">未交作業</div><div id="missingCount" class="big">0</div></div>
+            <div class="stat"><div class="small">待訂正</div><div id="correctionCount" class="big">0</div></div>
+          </div>
+          <div class="actions" style="margin-top:12px;">
+            <button id="clearDoneBtn" class="gray">清除已完成項目</button>
+            <button id="resetAllBtn" class="red">清空全部紀錄</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>目前紀錄</h3>
+        <div id="recordList"></div>
+      </div>
+    </section>
+
+    <section id="boardView" class="hidden">
+      <div class="board-header">
+        <button id="backManageBtn" class="outline">返回管理模式</button>
+        <button id="refreshBoardBtn" class="gray">重新整理</button>
+      </div>
+
+      <div id="boardNotice" class="note"></div>
+
+      <div class="stats" style="margin-bottom:16px;">
+        <div class="stat"><div class="small">班級</div><div id="boardClassTitle" class="big" style="font-size:28px;">-</div></div>
+        <div class="stat"><div class="small">未交作業</div><div id="boardMissingCount" class="big">0</div></div>
+        <div class="stat"><div class="small">待訂正</div><div id="boardCorrectionCount" class="big">0</div></div>
+      </div>
+
+      <div id="boardContent"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'homework-tracker-super-web-v1';
+
+    const defaultSubjects = ['國語', '數學', '自然', '社會', '英語', '作業簿', '習作'];
+
+    const state = {
+      classTitle: '和平國小 四年四班',
+      seatEnd: 22,
+      students: [],
+      subjects: [...defaultSubjects],
+      records: [],
+      noticeText: '',
+      selectedSeats: new Set(),
+    };
+
+    function buildStudents(endNo) {
+      const n = Math.max(1, Math.min(60, Number(endNo) || 22));
+      return Array.from({ length: n }, (_, i) => `${i + 1}號`);
+    }
+
+    function sortStudents(students) {
+      return [...students].sort((a, b) => {
+        const na = parseInt(String(a), 10);
+        const nb = parseInt(String(b), 10);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+        return String(a).localeCompare(String(b), 'zh-Hant');
+      });
+    }
+
+    function nowText() {
+      const d = new Date();
+      const pad = v => String(v).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        classTitle: state.classTitle,
+        seatEnd: state.seatEnd,
+        students: state.students,
+        subjects: state.subjects,
+        records: state.records,
+        noticeText: state.noticeText,
+      }));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        state.students = buildStudents(state.seatEnd);
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        state.classTitle = data.classTitle || state.classTitle;
+        state.seatEnd = Number(data.seatEnd) || 30;
+        state.students = sortStudents(data.students && data.students.length ? data.students : buildStudents(state.seatEnd));
+        state.subjects = data.subjects && data.subjects.length ? data.subjects : [...defaultSubjects];
+        state.records = Array.isArray(data.records) ? data.records : [];
+        state.noticeText = data.noticeText || '';
+      } catch {
+        state.students = buildStudents(state.seatEnd);
+      }
+    }
+
+    function getStatusMap() {
+      const map = {};
+      state.records.forEach(item => {
+        if (item.done) return;
+        const label = item.type === 'missing' ? '未交' : '訂正';
+        if (!map[item.student]) map[item.student] = [];
+        if (!map[item.student].includes(label)) map[item.student].push(label);
+      });
+      Object.keys(map).forEach(k => map[k] = map[k].join(' / '));
+      return map;
+    }
+
+    function activeCount(kind) {
+      return state.records.filter(r => r.type === kind && !r.done).length;
+    }
+
+    function groupedRecords() {
+      const grouped = {};
+      state.records.forEach(item => {
+        if (item.done) return;
+        if (!grouped[item.student]) grouped[item.student] = [];
+        grouped[item.student].push(item);
+      });
+      const ordered = {};
+      sortStudents(Object.keys(grouped)).forEach(k => ordered[k] = grouped[k]);
+      return ordered;
+    }
+
+    function currentType() {
+      return document.getElementById('typeSelect').value;
+    }
+
+    function renderSubjects() {
+      const select = document.getElementById('subjectSelect');
+      select.innerHTML = state.subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    }
+
+    function renderSeatGrid() {
+      const grid = document.getElementById('seatGrid');
+      const statusMap = getStatusMap();
+      grid.innerHTML = '';
+      state.students.forEach(student => {
+        const seat = document.createElement('div');
+        seat.className = 'seat-btn';
+        if (state.selectedSeats.has(student)) {
+          seat.classList.add(currentType() === 'missing' ? 'selected-missing' : 'selected-correction');
+        }
+        seat.innerHTML = `
+          <div class="seat-no">${escapeHtml(student)}</div>
+          <div class="seat-status">${escapeHtml(statusMap[student] || '目前正常')}</div>
+        `;
+        seat.addEventListener('click', () => {
+          if (state.selectedSeats.has(student)) state.selectedSeats.delete(student);
+          else state.selectedSeats.add(student);
+          renderSeatGrid();
+        });
+        grid.appendChild(seat);
+      });
+    }
+
+    function renderCounts() {
+      document.getElementById('missingCount').textContent = activeCount('missing');
+      document.getElementById('correctionCount').textContent = activeCount('correction');
+      document.getElementById('boardMissingCount').textContent = activeCount('missing');
+      document.getElementById('boardCorrectionCount').textContent = activeCount('correction');
+      document.getElementById('boardClassTitle').textContent = state.classTitle;
+    }
+
+    function renderRecords() {
+      const list = document.getElementById('recordList');
+      if (!state.records.length) {
+        list.innerHTML = '<div class="empty" style="font-size:20px; padding:24px;">尚未新增任何紀錄</div>';
+        return;
+      }
+      list.innerHTML = state.records.map(item => `
+        <div class="record ${item.done ? 'done' : ''}">
+          <span class="badge">${escapeHtml(item.student)}</span>
+          <span class="badge ${item.type === 'missing' ? 'red2' : 'yellow2'}">${item.type === 'missing' ? '未交作業' : '待訂正'}</span>
+          <span class="badge blue2">${escapeHtml(item.subject)}</span>
+          <div style="font-size:22px; font-weight:700; margin-top:8px;">${escapeHtml(item.detail)}</div>
+          <div class="small" style="margin-top:8px;">登記時間：${escapeHtml(item.time)} ｜ 狀態：${item.done ? '已完成' : '處理中'}</div>
+          <div class="actions" style="margin-top:10px;">
+            <button class="green" onclick="toggleDone(${item.id})">${item.done ? '取消完成' : '標記完成'}</button>
+            <button class="red" onclick="deleteRecord(${item.id})">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBoard() {
+      const container = document.getElementById('boardContent');
+      const grouped = groupedRecords();
+      const boardNotice = document.getElementById('boardNotice');
+      if (boardNotice) {
+        boardNotice.innerHTML = state.noticeText
+          ? `<b>老師公告：</b>${escapeHtml(state.noticeText)}`
+          : '';
+      }
+      const keys = Object.keys(grouped);
+      if (!keys.length) {
+        container.innerHTML = '<div class="empty">今天目前沒有未交或待訂正名單</div>';
+        return;
+      }
+      container.innerHTML = `<div class="board-grid">${keys.map(student => `
+        <div class="student-board">
+          <div class="student-name">${escapeHtml(student)}</div>
+          ${grouped[student].map(item => `
+            <div class="board-item">
+              <span class="badge ${item.type === 'missing' ? 'red2' : 'yellow2'}">${item.type === 'missing' ? '未交' : '訂正'}</span>
+              <span class="badge blue2">${escapeHtml(item.subject)}</span>
+              <div class="board-text">${escapeHtml(item.detail)}</div>
+              <div class="small" style="margin-top:8px;">登記時間：${escapeHtml(item.time)}</div>
+              <div class="actions" style="margin-top:10px;">
+                <button class="green" onclick="toggleDone(${item.id})">完成</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function renderAll() {
+      document.getElementById('classTitle').value = state.classTitle;
+      document.getElementById('seatEnd').value = state.seatEnd;
+      document.getElementById('subjectText').value = state.subjects.join('、');
+      document.getElementById('noticeText').value = state.noticeText || '';
+      renderSubjects();
+      renderSeatGrid();
+      renderCounts();
+      renderRecords();
+      renderBoard();
+      saveState();
+    }
+
+    function addBatch() {
+      const subject = document.getElementById('subjectSelect').value;
+      const type = document.getElementById('typeSelect').value;
+      const detail = document.getElementById('detailInput').value.trim();
+      const students = sortStudents([...state.selectedSeats]);
+      if (!students.length) {
+        alert('請至少點選一個座號。');
+        return;
+      }
+      const finalDetail = detail || ' ';
+      const existing = new Set(state.records.map(r => `${r.student}|${r.subject}|${r.type}|${r.detail}|${r.done}`));
+      [...students].reverse().forEach(student => {
+        const key = `${student}|${subject}|${type}|${finalDetail}|false`;
+        if (existing.has(key)) return;
+        state.records.unshift({
+          id: nextId(),
+          student,
+          subject,
+          type,
+          detail: finalDetail,
+          done: false,
+          time: nowText(),
+        });
+        existing.add(key);
+      });
+      state.selectedSeats.clear();
+      document.getElementById('detailInput').value = '';
+      renderAll();
+    }
+
+    function nextId() {
+      return Math.max(0, ...state.records.map(r => Number(r.id) || 0)) + 1;
+    }
+
+    function toggleDone(id) {
+      const item = state.records.find(r => r.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      renderAll();
+    }
+    window.toggleDone = toggleDone;
+
+    function deleteRecord(id) {
+      state.records = state.records.filter(r => r.id !== id);
+      renderAll();
+    }
+    window.deleteRecord = deleteRecord;
+
+    function saveNotice() {
+      state.noticeText = document.getElementById('noticeText').value.trim();
+      renderAll();
+    }
+
+    function clearDone() {
+      state.records = state.records.filter(r => !r.done);
+      renderAll();
+    }
+
+    function resetAll() {
+      if (!confirm('確定要清空全部紀錄嗎？')) return;
+      state.records = [];
+      renderAll();
+    }
+
+    function saveSettings() {
+      state.classTitle = document.getElementById('classTitle').value.trim() || '和平國小 四年四班';
+      state.seatEnd = Math.max(1, Math.min(60, Number(document.getElementById('seatEnd').value) || 30));
+      const subjectsRaw = document.getElementById('subjectText').value.trim();
+      state.subjects = subjectsRaw
+        ? subjectsRaw.split(/[\n,、，;；]+/).map(s => s.trim()).filter(Boolean)
+        : [...defaultSubjects];
+      state.students = buildStudents(state.seatEnd);
+      const valid = new Set(state.students);
+      state.records = state.records.filter(r => valid.has(r.student));
+      state.selectedSeats.clear();
+      renderAll();
+    }
+
+    function showBoard(show) {
+      document.getElementById('manageView').classList.toggle('hidden', show);
+      document.getElementById('boardView').classList.toggle('hidden', !show);
+      if (show) renderBoard();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify({
+        classTitle: state.classTitle,
+        seatEnd: state.seatEnd,
+        students: state.students,
+        subjects: state.subjects,
+        records: state.records,
+      }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'homework-tracker-data.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          state.classTitle = data.classTitle || '和平國小 四年X班';
+          state.seatEnd = Number(data.seatEnd) || 30;
+          state.students = sortStudents(data.students && data.students.length ? data.students : buildStudents(state.seatEnd));
+          state.subjects = data.subjects && data.subjects.length ? data.subjects : [...defaultSubjects];
+          state.records = Array.isArray(data.records) ? data.records : [];
+          state.selectedSeats.clear();
+          renderAll();
+        } catch {
+          alert('匯入失敗，請確認 JSON 檔案格式正確。');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('typeSelect').addEventListener('change', renderSeatGrid);
+    document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+    document.getElementById('saveNoticeBtn').addEventListener('click', saveNotice);
+    document.getElementById('addBatchBtn').addEventListener('click', addBatch);
+    document.getElementById('clearChecksBtn').addEventListener('click', () => { state.selectedSeats.clear(); renderSeatGrid(); });
+    document.getElementById('clearDoneBtn').addEventListener('click', clearDone);
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+    document.getElementById('goBoardBtn').addEventListener('click', () => showBoard(true));
+    document.getElementById('backManageBtn').addEventListener('click', () => showBoard(false));
+    document.getElementById('refreshBoardBtn').addEventListener('click', renderBoard);
+    document.getElementById('exportBtn').addEventListener('click', exportData);
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importData(file);
+      e.target.value = '';
+    });
+
+    loadState();
+    if (!state.students.length) state.students = buildStudents(state.seatEnd);
+    renderAll();
+  </script>
+</body>
+</html>
